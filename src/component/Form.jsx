@@ -4,13 +4,18 @@ import useStore from '../userStore'
 
 
 export default function Form() {
-    const {addUser,fetchData} = useStore()
+    const {addUser,fetchData , activeUser, editUser} = useStore()
     const [name,setName] = useState('')
     const [email, setEmail] = useState('')
 
     useEffect(()=> {
+        if(activeUser){
+            setName(activeUser.name)
+            setEmail(activeUser.email )
+        }
+
         fetchData()
-    },[fetchData])
+    },[fetchData , activeUser])
 
     const handleSubmit = (e) =>{
         e.preventDefault()
@@ -22,7 +27,12 @@ export default function Form() {
             name,
             email
         }
+        if(activeUser){
+            editUser(activeUser.id, newUser)
+        }else{
         addUser(newUser)
+        }
+
         setEmail('')
         setName('')
     }
@@ -32,7 +42,7 @@ export default function Form() {
         <h1>create Contact</h1>
 
         <div className='flex flex-wrap'>
-            <form action="" onSubmit={handleSubmit} className='flex flex-wrap gap-10'>
+            <form  onSubmit={handleSubmit} className='flex flex-wrap gap-10'>
                 <div>
                     <label htmlFor="">Name</label>
                     <input type="text" name="name" value={name}  onChange={(e) => setName(e.target.value)} placeholder='Name' className='px-2' />
@@ -42,7 +52,7 @@ export default function Form() {
                     <input type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder='Email address' className='px-2'/>
                 </div>
 
-                <button type='submit' className='bg-green-500 p-1 ml-2 rounded-lg hover:shadow-xl cursor-pointer'>Submit</button>
+                <button type='submit' className='bg-green-500 p-1 ml-2 rounded-lg hover:shadow-xl cursor-pointer'>{!activeUser? 'save' : 'update'}</button>
             </form>
         </div>
     </div>

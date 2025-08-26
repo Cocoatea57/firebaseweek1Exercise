@@ -5,6 +5,11 @@ import { db } from "./services/firebaseConfig";
 
 const useStore = create((set, get) => ({
     users: [],
+    activeUser: null,
+
+
+
+    setActiveUser:(user) => set({activeUser : user}),
 
     fetchData: async () => {
         const queryShot = await getDocs(collection(db, 'users'));
@@ -17,6 +22,28 @@ const useStore = create((set, get) => ({
         const docRef = await addDoc(collection(db, 'users'), newUser);
         set({users:[...get().users,{id: docRef.id, ...newUser}]})
        
+    },
+
+    editUser: async(userId , updatedDetails) =>{
+        const userRef = doc(db , 'users', userId )
+        await updateDoc(userRef,updatedDetails)
+
+        set({
+           users: get().users.map((user)=> 
+            user.id === userId ? {...user, ...updatedDetails}: user
+           )
+        })
+        activeUser: null
+    }, 
+
+    deleteUser: async(userId) => {
+      const userRef = doc(db, 'users', userId)
+      await deleteDoc(userRef)
+
+      set({
+        users: get().users.filter((user)=>
+            user.id !== userId)
+      })
     }
 }))
 
